@@ -19,3 +19,7 @@ To catch such situations we are also providing 2 additional metrics:
 
 - **Freeze Count** - total count of slow frames (slower than 16ms) during screen session. To see if the pattern of freezes changes.
 - **Session Duration** - screen session duration. To see if session duration changed which might cause freeze time changes.
+
+# Implementation
+
+We have per-screen monitoring (`RenderingMetricsReceiver`) and app-level freeze time monitoring (`AppRenderingMetricsReceiver`). Both of them received the same structure `RenderingMetrics`. But screen level receives it after `viewWillDisappear` event, app level receives it few seconds after freeze time generated, with some throttling mechanism, not to receive it too often.
