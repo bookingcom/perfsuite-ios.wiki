@@ -21,10 +21,10 @@ At Booking, we have conducted a series of degradation A/B experiments in our mai
 # What do we monitor?
 
 ## Performance metrics
-- [Startup Time](https://github.com/bookingcom/perfsuite-ios/wiki/Startup-Time)
-- [Freeze Time](https://github.com/bookingcom/perfsuite-ios/wiki/Freeze-Time)
-- [TTI](https://github.com/bookingcom/perfsuite-ios/wiki/TTI)
+- [Startup Time](Startup-Time)
+- [Freeze Time](Freeze-Time)
+- [TTI](TTI)
 
 ## App Quality metrics
-- Hangs
-- Watchdog Terminations
+- [Hangs](Hangs)
+- [Watchdog Terminations](Watchdog-Terminations)
