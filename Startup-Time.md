@@ -7,8 +7,9 @@ Since the Pre-main time is mostly controlled by OS rather that app developer, wh
 
 -   **Cold start** usually happens when you launch the app after the system reboot or if you've just installed the app. It is the longest possible launch.
 -   **Warm start** refers to the time when user resumes your app, but app was already killed by the system because system needed more memory for other apps. Those launches are usually faster than the cold ones because pre-main time is smaller.
+-   **Hot start** refers to the time when user resumes your app, when app was already running in the background.
 
-We monitor only **Cold** app starts, it means only starts when app is not running in the background (when `application:didFinishLaunching:` method is called during the launch).
+We monitor only **Cold and Warm** app starts, it means only starts when app is not running in the background (when `application:didFinishLaunching:` method is called during the launch).
 
 This is the visualization of App Startup process for Booking App:
 ![Startup Time visualization](https://github.com/bookingcom/perfsuite-ios/assets/983021/0d94dda0-51d3-4cd3-8cb2-0670ba046df2)
