@@ -15,7 +15,7 @@
 
 # Why is performance important?
 
-At Booking, we have conducted a series of degradation A/B experiments in our main app. We have concluded that worsened performance, such as slower app startup, screen opening, and scrolling, impacts major user behavior metrics. Furthermore, if performance degrades significantly, it also affects conversion. This is why we have implemented a performance [SLA](Glossary#sla-service-level-agreement) for startup time and for the major screens in the app. On iOS, we use data from `PerformanceSuite` as the [SLI](Glossary#sli-service-level-indicators) for this SLA.
+At Booking, we have conducted a series of degradation A/B experiments in our main app. We have concluded that worsened performance, such as slower app startup, screen opening, and scrolling, impacts major user behavior metrics. Furthermore, if performance degrades significantly, it also affects conversion. This is why we have implemented a performance [SLA](Glossary#sla-service-level-agreement) for startup time and for the major screens in the app. On iOS, we use data from `PerformanceSuite` as the [SLI](Glossary#sli-service-level-indicator) for this SLA.
 
 
 # What do we monitor?
