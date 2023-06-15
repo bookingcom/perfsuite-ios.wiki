@@ -1,6 +1,6 @@
 # Time to Interactive (TTI)
 
-**Time to interactive (TTI)** is a time in milliseconds (ms) spent since the screen's creation starts until the first frame of meaningful content is rendered, ensuring that:
+**Time to interactive ([TTI](Glossary#tti-time-to-interactive))** is a time in milliseconds (ms) spent since the screen's creation starts until the first frame of meaningful content is rendered, ensuring that:
 
 -   All internal setup is ready
 -   UI is layout and rendered
