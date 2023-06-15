@@ -28,7 +28,7 @@ This metric directly impacts TTI and may impact Rendering Performance.
 
 Implement `TTIMetricsReceiver` to receive TTI events for your view controllers. 
 
-If you track TTI for your screen: explicitly call `perf_screenIsReady()` in your view controller when it is completely usable (data loaded and displayed). If you do not call this method, screen is considered usable by default after `viewDidAppear` is called. 
+If you track TTI for your screen: explicitly call `screenIsReady()` in your view controller when it is completely usable (data loaded and displayed). If you do not call this method, screen is considered usable by default after `viewDidAppear` is called. 
 
 The moment of the screen becoming usable should be wisely defined by the developer.
 
@@ -36,14 +36,14 @@ Also, it is always important to carefully maintain the correctness of TTI tracki
 
 #### SwiftUI support
 
-If you screen is purely on SwiftUI you usually still have your own subclass of `UIHostingController`. If you can't call `perf_screenIsReady` method from the view controller, because you don't have the reference to the view controller from your SwiftUI view, you can use `perf_screenIsReadyOnAppear` extension in your SwiftUI view:
+If you screen is purely on SwiftUI you usually still have your own subclass of `UIHostingController`. If you can't call `screenIsReady` method from the view controller, because you don't have the reference to the view controller from your SwiftUI view, you can use `screenIsReadyOnAppear` extension in your SwiftUI view:
 
 ```swift
     var body: some View {
       if viewModel.isLoading {
         ProgressView()
       } else {
-        Text("Screen is ready").perf_screenIsReadyOnAppear()
+        Text("Screen is ready").screenIsReadyOnAppear()
       }
     }
 ```
