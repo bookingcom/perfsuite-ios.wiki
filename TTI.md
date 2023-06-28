@@ -50,10 +50,10 @@ If you screen is purely on SwiftUI you usually still have your own subclass of `
 
 #### Fragments TTI tracking
 
-All TTI tracking works on the `UIViewController` level. If you want to track TTI for some part of code without corresponding `UIViewController`, for example for a separate banner or a separate row of the screen, you can use fragment TTI tracking. This works manually: you call `PerformanceSuite.startFragmentTTI(screen:)`, which returns you an object. And when ready, you call method `fragmentIsRendered` to stop TTFR (not mandatory) and `fragmentIsReady` to stop TTI.
+All TTI tracking works on the `UIViewController` level. If you want to track TTI for some part of code without corresponding `UIViewController`, for example for a separate banner or a separate row of the screen, you can use fragment TTI tracking. This works manually: you call `PerformanceMonitoring.startFragmentTTI(screen:)`, which returns you an object. And when ready, you call method `fragmentIsRendered` to stop TTFR (not mandatory) and `fragmentIsReady` to stop TTI.
 
 ```
-self.trackable = try? PerformanceSuite.startFragmentTTI(screen: .geniusVipFragmentBookingDetails)
+self.trackable = try? PerformanceMonitoring.startFragmentTTI(screen: .geniusVipFragmentBookingDetails)
 ...
 if hasDataToShow {
   self.trackable?.fragmentIsReady()
