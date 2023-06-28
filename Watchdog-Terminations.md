@@ -13,6 +13,6 @@ iOS can kill our app in different circumstances. It can be if app is not respons
 
 # Implementation
 
-To catch those terminations you need to implement `WatchdogTerminationsReceiver` protocol, you also need to pass proper value of `didCrashPreviously` when initialize `PerformanceSuite`, otherwise all crashes will be tracked as watchdog terminations.
+To catch those terminations you need to implement `WatchdogTerminationsReceiver` protocol, you also need to pass proper value of `didCrashPreviously` when initialize `PerformanceMonitoring`, otherwise all crashes will be tracked as watchdog terminations.
 
 Do not forget to check `applicationState` if app is in the foreground.
