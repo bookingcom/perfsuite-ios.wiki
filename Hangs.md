@@ -26,4 +26,4 @@ To get hang events you should implement `HangsReceiver` protocol and receive `Ha
 
 In the release version of the app we do not have symbols (method and classes names), so stack trace will not have symbols there, only addresses. To make it readable you should symbolicate it. For now we send non-symbolicated stack traces to our BE and symbolicate there manually on Mac with the help of `atos` utility. 
 
-We are also investigating possibility to submit those stack traces to Firebase as non-fatal errors, to get symbolication for free by Firebase Crashlytics. This is currently in progress.
+We are also submitting those stack traces to Firebase as non-fatal errors, to get symbolication for free by Firebase Crashlytics.
