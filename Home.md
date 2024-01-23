@@ -28,3 +28,4 @@ At Booking, we have conducted a series of degradation A/B experiments in our mai
 ## App Quality metrics
 - [Hangs](Hangs)
 - [Watchdog Terminations](Watchdog-Terminations)
+- [View controllers memory leaks](View-controllers-memory-leaks)
