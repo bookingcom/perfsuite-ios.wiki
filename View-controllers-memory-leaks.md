@@ -15,7 +15,7 @@ We account for exceptions where `viewDidDisappear` does not necessarily imply de
 However, there are scenarios where this detection logic may not be applicable. For example, if your view controller is part of a reusable table view cell, the cell won't be deallocated immediately upon disappearing. In such cases, you should make your view controller conform to `LeakCheckDisabled` protocol. Doing so ensures that the leak detection event is not triggered for it:
 
 ```swift
-public class MapCarouselViewController: LeakCheckDisabled {
+public class MapCarouselViewController: UIViewController, LeakCheckDisabled {
     ...
 }
 ```
