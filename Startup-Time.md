@@ -21,4 +21,4 @@ Since iOS 15, your app can be launched in the background without a user tapping 
 
 ## Implementation
 
-To monitor startup time you implement protocol `StartupTimeReceiver`, and method `startupTimeReceived()` is called once per app session few second after the start. You can check [documentation](https://github.com/bookingcom/perfsuite-ios/blob/main/PerformanceSuite/Sources/StartupTimeReporter.swift#L11) for `StartupTimeData` to see the description of different intervals.
+To monitor startup time you implement protocol `StartupTimeReceiver`, and method `startupTimeReceived()` is called once per app session few second after the start. You can check [documentation](https://github.com/bookingcom/perfsuite-ios/blob/main/PerformanceSuite/Sources/Reporters/StartupTimeReporter.swift#L11) for `StartupTimeData` to see the description of different intervals.
