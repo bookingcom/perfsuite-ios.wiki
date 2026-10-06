@@ -60,4 +60,18 @@ if hasDataToShow {
 }
 ```
 
+#### Starting TTI before the screen exists: `screenIsBeingCreated()`
 
+By default a screen's TTI starts when its view controller is created. When the work that leads to a screen starts earlier, for example a tap that first loads data and only then pushes the screen, call `UIViewController.screenIsBeingCreated()` at that moment. The next tracked screen's TTI then starts at the call. If the screen will not open after all (the load failed, the user went back), call `UIViewController.screenCreationCancelled()`.
+
+Since 1.11.5, with a live receiver (see [OpenTelemetry Integration](OpenTelemetry-Integration)) and `Experiments.pendingScreenTTIMeasurements` enabled (the default), the call also opens a pending measurement, so the work between the call and the screen's `viewDidLoad` gets a span:
+
+- **The decision is made at the call.** If a pending measurement is already waiting, it ends as superseded and a new one starts at this call (the last call wins, as for the TTI start). If a tracked screen has already started measuring but has not appeared yet, for example a cached controller, nothing new is opened and only the TTI start moves. Otherwise a pending measurement starts at the call's instant, before the call returns.
+- **The next screen adopts it.** The first tracked screen created after the call adopts the pending measurement at its `viewDidLoad`, instead of starting its own. A controller created before the call cannot adopt it.
+- **Otherwise it ends with a reason:** `screenCreationCancelled()` was called; a later `screenIsBeingCreated()` superseded it; a screen took the TTI start without adopting it; no screen adopted it within 60 s; or monitoring was disabled.
+
+The TTI value itself is unchanged by this: the anchor works exactly as before 1.11.5. Pass `Experiments(pendingScreenTTIMeasurements: false)` to `PerformanceMonitoring.enable` to keep the pre-1.11.5 behaviour, where the call only moves the TTI start.
+
+#### When a screen never calls `screenIsReady()`
+
+TTI ends at `max(screenIsReady, viewDidAppear)`. A screen that never calls `screenIsReady()` (or `.screenIsReadyOnAppear()`) reports from the `viewWillDisappear` fallback, with TTI ending at `viewDidAppear`. Since 1.11.5 `TTIMetrics.readyFallback` is `true` on that path, so receivers can tell a fallback from a real readiness signal.

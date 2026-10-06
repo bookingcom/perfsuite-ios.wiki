@@ -296,11 +296,48 @@ App-rendering's lifecycle is driven entirely by `AppRenderingReporter` on `Perfo
 
 The screen-rendering `started` callback receives a `Date` (`sessionStarted:`) captured synchronously inside `RenderingObserver.afterViewDidAppear` *before* the queue hop. This anchors the live span's `setStartTime(time:)` precisely on the visible-frame moment instead of the cumulative consumer-queue dispatch latency. The same anchor flows through `RenderingMetrics.sessionStarted` (a new field summed by the existing `+` operator with "earlier non-nil wins" semantics) into the completed-span path, so even plain (non-`Live`) receivers get wall-clock-correct screen-rendering spans.
 
+## Screen-TTI spans
+
+**End time.** A reported `<prefix>.screen-tti.<screen>` span ends at the TTI end, `max(screenIsReady, viewDidAppear)`, not when the report is delivered. For a screen that reports from the `viewWillDisappear` fallback, the span used to last the whole visit; it now ends at `viewDidAppear`. The span stays open until the report is delivered, so a request started after TTI can still become its child and then shows after the span's end. Cancelled and auto-terminated spans end as before.
+
+**Attributes** on every reported screen-TTI span:
+
+| Attribute | Type | Meaning |
+| --- | --- | --- |
+| `screen.tti.ready_fallback` | bool | `true` when the TTI fell back to `viewDidAppear` because the screen never signalled readiness. |
+| `screen.tti.custom_start` | bool | `true` when the TTI started at a `screenIsBeingCreated()` call. The offset is `duration_ms - screen.tti.ms`, the TTI start minus the span start. |
+
+Both are reserved: a value for either key from the host's `attributeProvider` is dropped. Both are absent on cancelled spans, on spans the vendor auto-terminates, and on versions before 1.11.5, so their presence also marks a reported span.
+
+**Pending spans.** When `screenIsBeingCreated()` opens a pending measurement (see [TTI](TTI)), the instrumenter starts `<prefix>.screen-tti.pending` at the call, with no parent and no host attributes. The screen that adopts it renames it to `<prefix>.screen-tti.<screen>`, sets `screen.name`, and then runs `shouldEmit` and `attributeProvider`, once, as for any screen-TTI span. A pending span that no screen adopts ends with an error status whose description is the reason:
+
+| Status description | Reason |
+| --- | --- |
+| `screen_creation_cancelled` | `screenCreationCancelled()` was called. |
+| `superseded` | A later `screenIsBeingCreated()` call replaced it. |
+| `not_adopted` | A screen took the TTI start without adopting it (it was already measuring before the call, or it is not measured). |
+| `abandoned` | No screen adopted it within 60 s. |
+
+Contract change for hosts with a live receiver:
+
+- For a screen that adopts a pending span, `shouldEmit` can mark the span but not suppress it: the span already exists. A rejected span ends with `shouldEmit_rejected`.
+- An unadopted pending span is exported without any `shouldEmit` or `attributeProvider` call.
+- Every existing `screenIsBeingCreated()` call produces pending spans. Disable them with `Experiments(pendingScreenTTIMeasurements: false)`.
+
+**Receiver API.** `LiveTTIMetricsReceiver` has three new requirements, each with a default in a protocol extension, so existing conformers keep compiling and open no pending measurement:
+
+- `screenTTIPendingMeasurementStarted(at:) -> (any MeasurementHandle)?`: called from `screenIsBeingCreated()` on the caller's thread before the call returns. Keep it fast.
+- `screenTTIPendingMeasurementAdopted(_:screen:) -> (any MeasurementHandle)?`: called on `PerformanceMonitoring.queue` at `viewDidLoad` of the adopting screen, in place of `screenTTIMeasurementStarted`. The returned handle is the screen's measurement; `nil` means not emitted.
+- `screenTTIPendingMeasurementEnded(_:reason:)`: called on `PerformanceMonitoring.queue` when no screen adopts it, with a `PendingScreenTTIEndReason` (`creationCancelled`, `superseded`, `notAdopted`, `abandoned`).
+
+`MultiTTIMetricsReceiver` forwards all three.
+
 ## Semantic conventions
 
 Span names, log bodies, and attribute keys are exposed as constants on `OTelSemanticConventions` (e.g. `OTelSemanticConventions.SpanName.appStartup`, `OTelSemanticConventions.Attribute.screenTTIMs`, `OTelSemanticConventions.LogBody.viewControllerLeak`). Backend dashboards can target these without grepping the source. The full list:
 
-- **Span names**: `app-startup`, `screen-tti.<name>`, `fragment-tti.<name>`, `screen-rendering.<name>`, `app-rendering`, `app-hang`, `app-watchdog-termination`.
+- **Span names**: `app-startup`, `screen-tti.<name>`, `screen-tti.pending`, `fragment-tti.<name>`, `screen-rendering.<name>`, `app-rendering`, `app-hang`, `app-watchdog-termination`.
 - **Log bodies**: `view_controller_leak`.
-- **Span attributes**: startup timing, screen / fragment TTI, rendering frame counts and freeze time, hang type / duration / top screen, watchdog termination state and memory. Hang spans additionally carry `app.session.id` when `HangInfo.sessionId` is supplied via the `sessionIdProvider` closure on `PerformanceMonitoring.enable(...)`. App-rendering spans carry `app.session.duration.ms` (wall-clock `didEnterBackground - didBecomeActive`).
+- **Span status descriptions** (`PendingScreenTTIStatus`, unadopted `screen-tti.pending` spans): `screen_creation_cancelled`, `superseded`, `not_adopted`, `abandoned`.
+- **Span attributes**: startup timing, screen / fragment TTI (screen-TTI spans also carry `screen.tti.ready_fallback` and `screen.tti.custom_start`), rendering frame counts and freeze time, hang type / duration / top screen, watchdog termination state and memory. Hang spans additionally carry `app.session.id` when `HangInfo.sessionId` is supplied via the `sessionIdProvider` closure on `PerformanceMonitoring.enable(...)`. App-rendering spans carry `app.session.duration.ms` (wall-clock `didEnterBackground - didBecomeActive`).
 - **Log attributes** (view-controller leaks): `vc.class_name`, `vc.identifier`, `app.startup.prewarmed`.
